@@ -6,10 +6,10 @@ An English-language, cinematic sea journal with original poetry, photography, oc
 
 ## What is included
 
-- Cinematic responsive home page, with locally bundled ocean artwork.
-- Eight original poems in **The Book of Tides**.
-- The shoreline photo gallery with local image fallbacks.
-- Separate archive page for full videos and Shorts, with YouTube links.
+- Cinematic responsive home page, with locally bundled ocean artwork, sunset accents and a featured film.
+- Eight original poems in **The Book of Tides**, with a poem index and optional reading view.
+- Local ocean artwork gallery with a full-screen viewer, keyboard navigation and captions.
+- Searchable film and Shorts archive with progressive loading, type filters and YouTube links.
 - Optional privacy-enhanced YouTube embeds for videos whose public metadata is available.
 - Daily public YouTube catalog synchronization using `yt-dlp`, retaining confirmed items if scraping is temporarily unavailable.
 - One GitHub Actions workflow that deploys on pushes, daily schedule and manual runs.
