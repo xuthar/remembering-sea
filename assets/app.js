@@ -160,8 +160,20 @@
   const limits = { videos: 12, shorts: 8 };
   const steps = { videos: 12, shorts: 8 };
   const filterButtons = [...document.querySelectorAll('[data-filter]')];
-  const requestedType = new URLSearchParams(location.search).get('type');
+  const archiveParams = new URLSearchParams(location.search);
+  const requestedType = archiveParams.get('type');
   let activeType = requestedType === 'shorts' || requestedType === 'videos' ? requestedType : 'all';
+  if (isArchive) $('archive-search').value = (archiveParams.get('q') || '').slice(0, 150);
+  function saveArchiveView() {
+    if (!isArchive) return;
+    const url = new URL(location.href);
+    const phrase = $('archive-search').value.trim().slice(0, 150);
+    if (phrase) url.searchParams.set('q', phrase);
+    else url.searchParams.delete('q');
+    if (activeType === 'all') url.searchParams.delete('type');
+    else url.searchParams.set('type', activeType);
+    history.replaceState(history.state, '', url.href);
+  }
   let search = '';
   let feedLoaded = false;
   const fold = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -205,6 +217,7 @@
   }
   for (const button of filterButtons) button.addEventListener('click', () => {
     activeType = button.dataset.filter;
+    saveArchiveView();
     limits.videos = steps.videos;
     limits.shorts = steps.shorts;
     updateFilterButtons();
@@ -218,6 +231,7 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       search = fold(event.target.value.trim());
+      saveArchiveView();
       limits.videos = steps.videos;
       limits.shorts = steps.shorts;
       renderArchive();
@@ -236,6 +250,7 @@
     search = '';
     $('archive-search').value = '';
     activeType = 'all';
+    saveArchiveView();
     limits.videos = steps.videos;
     limits.shorts = steps.shorts;
     renderArchive();
@@ -264,7 +279,7 @@
             const time = element('time');
             time.dateTime = date.toISOString();
             time.textContent = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Rome' }).format(date);
-            $('archive-updated').replaceChildren(document.createTextNode('Collection updated '), time);
+            $('archive-updated').replaceChildren(document.createTextNode('Catalog checked '), time);
           }
           // Respect any text entered while the feed was loading.
           search = fold($('archive-search').value.trim());
