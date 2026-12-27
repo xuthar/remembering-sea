@@ -177,6 +177,32 @@
   let search = '';
   let feedLoaded = false;
   const fold = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Titles such as "Sea" repeat. An exact YouTube ID or link finds one moment.
+  function queryId(value) {
+    const raw = String(value).trim();
+    if (safeId(raw)) return raw;
+    try {
+      const url = new URL(raw);
+      const host = url.hostname.toLowerCase();
+      if (!['http:', 'https:'].includes(url.protocol)) return null;
+      let id = null;
+      if (host === 'youtu.be') id = url.pathname.split('/')[1];
+      else if (['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(host)) {
+        const path = url.pathname.split('/');
+        id = path[1] === 'watch' ? url.searchParams.get('v') : ['shorts','embed','live'].includes(path[1]) ? path[2] : null;
+      }
+      return safeId(id) ? id : null;
+    } catch { return null; }
+  }
+  function matchesQuery(video) {
+    if (!search) return true;
+    const raw = $('archive-search').value.trim();
+    const id = queryId(raw);
+    if (id && video.id === id) return true;
+    // Explicit links never fall back to a partial title match.
+    if (id && /^https?:\/\//i.test(raw)) return false;
+    return video.searchText.includes(search);
+  }
   function updateFilterButtons() {
     for (const button of filterButtons) {
       const active = button.dataset.filter === activeType;
@@ -187,8 +213,8 @@
   function renderArchive(appendType) {
     if (!feedLoaded) return;
     const results = {
-      videos: catalog.videos.filter(video => !search || video.searchText.includes(search)),
-      shorts: catalog.shorts.filter(video => !search || video.searchText.includes(search))
+      videos: catalog.videos.filter(video => matchesQuery(video)),
+      shorts: catalog.shorts.filter(video => matchesQuery(video))
     };
     let total = 0;
     for (const type of ['videos', 'shorts']) {
