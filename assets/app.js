@@ -98,6 +98,9 @@
     }
     $('video-dialog-title').textContent = safeTitle(title);
     $('video-dialog-link').href = url;
+    const permalink = $('video-archive-permalink');
+    if (permalink) permalink.href = `archive.html?q=${encodeURIComponent(id)}&type=${shorts ? 'shorts' : 'videos'}`;
+
     videoFrame.classList.toggle('vertical', shorts);
     const iframe = element('iframe');
     iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
