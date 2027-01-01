@@ -285,6 +285,15 @@
     renderArchive();
     $('archive-search').focus();
   });
+  $('surprise-archive')?.addEventListener('click', () => {
+    const choices = (activeType === 'all' ? ['videos', 'shorts'] : [activeType])
+      .flatMap(type => catalog[type].map(video => ({ type, id: video.id })));
+    if (!choices.length) return;
+    const available = choices.length > 1 ? choices.filter(item => item.id !== queryId($('archive-search').value)) : choices;
+    const chosen = (available.length ? available : choices);
+    const pick = chosen[Math.floor(Math.random() * chosen.length)];
+    location.href = `archive.html?q=${encodeURIComponent(pick.id)}&type=${pick.type}`;
+  });
   updateFilterButtons();
   if (isArchive) document.querySelectorAll('[data-section-type]').forEach(section => {
     section.hidden = activeType !== 'all' && section.dataset.sectionType !== activeType;
@@ -303,6 +312,7 @@
         }
         feedLoaded = true;
         if (isArchive) {
+          if ($('surprise-archive')) $('surprise-archive').hidden = !(catalog.videos.length || catalog.shorts.length);
           const date = new Date(data.updated_at);
           if (!Number.isNaN(date.getTime())) {
             const time = element('time');
